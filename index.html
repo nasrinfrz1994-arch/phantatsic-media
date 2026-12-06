@@ -83,6 +83,8 @@
     .video-card { position: relative; aspect-ratio: 16/9; background: #111; border: 1px solid rgba(184,151,90,.25); overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .video-card .play { width: 64px; height: 64px; border: 1px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--gold); transition: all .35s; }
     .video-card:hover .play { background: var(--gold); color: var(--black); }
+    .video-card.clip { aspect-ratio: 9/16; background: #000; }
+    .video-card.clip video { width: 100%; height: 100%; object-fit: cover; }
     .video-card .label { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.2rem; font-family: var(--serif); font-size: 1.1rem; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
     .videos-cta { text-align: center; margin-top: 3.5rem; }
 
@@ -93,6 +95,19 @@
     .gallery a:hover img { transform: scale(1.05); }
     .gallery .placeholder { font-family: var(--serif); font-style: italic; color: var(--muted); }
     .ig-follow { text-align: center; margin-top: 3rem; }
+
+    /* Photo slider */
+    .slider { position: relative; overflow: hidden; max-width: 900px; margin: 0 auto; aspect-ratio: 4/5; border: 1px solid rgba(184,151,90,.3); background: #111; }
+    .slides { display: flex; height: 100%; transition: transform .8s cubic-bezier(.65,0,.35,1); }
+    .slide { flex: 0 0 100%; height: 100%; margin: 0; }
+    .slide img { width: 100%; height: 100%; object-fit: cover; }
+    .arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 48px; height: 48px; border: 1px solid var(--gold); background: rgba(11,11,11,.6); color: var(--gold-soft); font-size: 1.8rem; line-height: 1; cursor: pointer; transition: background .3s, color .3s; }
+    .arrow:hover { background: var(--gold); color: var(--black); }
+    .arrow.prev { left: 1rem; }
+    .arrow.next { right: 1rem; }
+    .dots { position: absolute; bottom: 1.2rem; left: 0; right: 0; display: flex; justify-content: center; gap: .6rem; z-index: 2; }
+    .dots button { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--gold); background: transparent; cursor: pointer; padding: 0; }
+    .dots button.active { background: var(--gold); }
 
     /* Contact */
     .contact { text-align: center; background: var(--black); }
@@ -223,14 +238,26 @@
       <h2>On the Carpet</h2>
       <div class="divider"></div>
     </div>
-    <div class="gallery">
-      <!-- Add photos as assets/gallery-1.jpg ... gallery-6.jpg -->
-      <a href="https://www.instagram.com/phantastic.media/" target="_blank" rel="noopener"><span class="placeholder">Photo 1</span></a>
-      <a href="https://www.instagram.com/phantastic.media/" target="_blank" rel="noopener"><span class="placeholder">Photo 2</span></a>
-      <a href="https://www.instagram.com/phantastic.media/" target="_blank" rel="noopener"><span class="placeholder">Photo 3</span></a>
-      <a href="https://www.instagram.com/phantastic.media/" target="_blank" rel="noopener"><span class="placeholder">Photo 4</span></a>
-      <a href="https://www.instagram.com/phantastic.media/" target="_blank" rel="noopener"><span class="placeholder">Photo 5</span></a>
-      <a href="https://www.instagram.com/phantastic.media/" target="_blank" rel="noopener"><span class="placeholder">Photo 6</span></a>
+    <div class="slider" id="slider">
+      <div class="slides">
+        <figure class="slide"><img src="assets/gallery-1.jpg" alt="Phantastic on the MAD festival red carpet" /></figure>
+        <figure class="slide"><img src="assets/gallery-2.jpg" alt="Guest in a navy gown on the red carpet" /></figure>
+        <figure class="slide"><img src="assets/gallery-3.jpg" alt="Nasrin Farzaneh with Bruny Surin at the Fondation Bruny Surin gala" /></figure>
+      </div>
+      <button class="arrow prev" aria-label="Previous photo">&#8249;</button>
+      <button class="arrow next" aria-label="Next photo">&#8250;</button>
+      <div class="dots"></div>
+    </div>
+    <div class="section-head" style="margin:6rem 0 3rem;">
+      <p class="kicker">Video</p>
+      <h2>Moments from the Carpet</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="video-grid">
+      <div class="video-card clip"><video src="assets/clip-1.mov" controls playsinline preload="metadata"></video></div>
+      <div class="video-card clip"><video src="assets/clip-2.mov" controls playsinline preload="metadata"></video></div>
+      <div class="video-card clip"><video src="assets/clip-3.mov" controls playsinline preload="metadata"></video></div>
+      <div class="video-card clip"><video src="assets/clip-4.mov" controls playsinline preload="metadata"></video></div>
     </div>
     <div class="ig-follow">
       <a class="btn" href="https://www.instagram.com/phantastic.media/" target="_blank" rel="noopener">Follow @phantastic.media</a>
@@ -268,6 +295,38 @@
       el.setAttribute("target", "_blank");
       el.setAttribute("rel", "noopener");
     });
+
+    // Photo slider: auto-advances, with arrows and dots
+    (() => {
+      const slider = document.getElementById("slider");
+      const track = slider.querySelector(".slides");
+      const slides = track.children;
+      const dotsWrap = slider.querySelector(".dots");
+      let index = 0;
+      let timer;
+
+      slides.length && [...slides].forEach((_, i) => {
+        const b = document.createElement("button");
+        b.setAttribute("aria-label", "Go to photo " + (i + 1));
+        b.addEventListener("click", () => go(i, true));
+        dotsWrap.appendChild(b);
+      });
+
+      function go(i, manual) {
+        index = (i + slides.length) % slides.length;
+        track.style.transform = `translateX(-${index * 100}%)`;
+        [...dotsWrap.children].forEach((d, n) => d.classList.toggle("active", n === index));
+        if (manual) restart();
+      }
+      function restart() {
+        clearInterval(timer);
+        timer = setInterval(() => go(index + 1), 4500);
+      }
+      slider.querySelector(".prev").addEventListener("click", () => go(index - 1, true));
+      slider.querySelector(".next").addEventListener("click", () => go(index + 1, true));
+      go(0);
+      restart();
+    })();
 
     // Navbar background on scroll
     const nav = document.getElementById("navbar");
