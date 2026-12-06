@@ -254,10 +254,10 @@
       <div class="divider"></div>
     </div>
     <div class="video-grid">
-      <div class="video-card clip"><video src="assets/clip-1.mov" controls playsinline preload="metadata"></video></div>
-      <div class="video-card clip"><video src="assets/clip-2.mov" controls playsinline preload="metadata"></video></div>
-      <div class="video-card clip"><video src="assets/clip-3.mov" controls playsinline preload="metadata"></video></div>
-      <div class="video-card clip"><video src="assets/clip-4.mov" controls playsinline preload="metadata"></video></div>
+      <div class="video-card clip"><video src="assets/clip-1.mov" autoplay muted loop playsinline controls preload="auto"></video></div>
+      <div class="video-card clip"><video src="assets/clip-2.mov" autoplay muted loop playsinline controls preload="auto"></video></div>
+      <div class="video-card clip"><video src="assets/clip-3.mov" autoplay muted loop playsinline controls preload="auto"></video></div>
+      <div class="video-card clip"><video src="assets/clip-4.mov" autoplay muted loop playsinline controls preload="auto"></video></div>
     </div>
     <div class="ig-follow">
       <a class="btn" href="https://www.instagram.com/phantastic.media/" target="_blank" rel="noopener">Follow @phantastic.media</a>
@@ -326,6 +326,19 @@
       slider.querySelector(".next").addEventListener("click", () => go(index + 1, true));
       go(0);
       restart();
+    })();
+
+    // Red carpet clips: play while on screen, pause when scrolled away
+    (() => {
+      const clips = document.querySelectorAll(".clip video");
+      if (!("IntersectionObserver" in window)) return;
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) e.target.play().catch(() => {});
+          else e.target.pause();
+        });
+      }, { threshold: 0.4 });
+      clips.forEach(v => io.observe(v));
     })();
 
     // Navbar background on scroll
