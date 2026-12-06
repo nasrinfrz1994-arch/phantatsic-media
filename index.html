@@ -112,7 +112,16 @@
     /* Contact */
     .contact { text-align: center; background: var(--black); }
     .contact p { color: var(--muted); max-width: 560px; margin: 0 auto 2.4rem; }
-    .contact .email { font-family: var(--serif); font-size: 1.8rem; color: var(--gold-soft); display: inline-block; margin-bottom: 2.4rem; }
+    .contact .email { font-family: var(--serif); font-size: 1.8rem; color: var(--gold-soft); display: block; margin-bottom: .8rem; }
+    .contact-emails { margin-bottom: 3rem; }
+    .inquiry { max-width: 720px; margin: 0 auto; text-align: left; display: grid; gap: 1rem; }
+    .inquiry .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .inquiry .row.full { grid-template-columns: 1fr; }
+    .inquiry input, .inquiry select, .inquiry textarea { width: 100%; padding: .9rem 1rem; background: var(--ink); color: var(--cream); border: 1px solid rgba(184,151,90,.3); font-family: var(--sans); font-size: .9rem; font-weight: 300; }
+    .inquiry input:focus, .inquiry select:focus, .inquiry textarea:focus { outline: none; border-color: var(--gold); }
+    .inquiry select option { background: var(--ink); }
+    .inquiry button { justify-self: center; cursor: pointer; }
+    @media (max-width: 640px) { .inquiry .row { grid-template-columns: 1fr; } }
 
     footer { padding: 3rem 6vw; border-top: 1px solid rgba(184,151,90,.2); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: .75rem; letter-spacing: .15em; color: var(--muted); }
     footer .logo { font-size: 1.6rem; }
@@ -273,10 +282,32 @@
       <div class="divider"></div>
     </div>
     <p>For galas, premieres, events, interviews and media coverage in Montréal.</p>
-    <a class="email" href="mailto:hello@example.com">hello@example.com</a>
-    <div class="btns">
-      <a class="btn solid" href="mailto:hello@example.com">Send an inquiry</a>
+    <div class="contact-emails">
+      <a class="email" href="mailto:contact@phantastic.media">contact@phantastic.media</a>
+      <a class="email" href="mailto:nasrin@phantastic.media">nasrin@phantastic.media</a>
     </div>
+
+    <form class="inquiry" id="inquiry">
+      <div class="row">
+        <input type="text" name="name" placeholder="Your name" required />
+        <input type="email" name="email" placeholder="Your email" required />
+      </div>
+      <div class="row">
+        <input type="tel" name="phone" placeholder="Phone (optional)" />
+        <select name="type" required>
+          <option value="">What is this about?</option>
+          <option>Red carpet hosting</option>
+          <option>Gala or premiere coverage</option>
+          <option>Video or interview</option>
+          <option>Media coverage</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="row full">
+        <textarea name="message" rows="5" placeholder="Tell us about your event, date and location" required></textarea>
+      </div>
+      <button class="btn solid" type="submit">Send inquiry</button>
+    </form>
   </section>
 
   <footer>
@@ -340,6 +371,22 @@
       }, { threshold: 0.4 });
       clips.forEach(v => io.observe(v));
     })();
+
+    // Inquiry form: opens the visitor's email app, addressed to contact@phantastic.media
+    document.getElementById("inquiry").addEventListener("submit", e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const subject = `Inquiry: ${f.get("type")} - ${f.get("name")}`;
+      const body = [
+        `Name: ${f.get("name")}`,
+        `Email: ${f.get("email")}`,
+        `Phone: ${f.get("phone") || "-"}`,
+        `Type: ${f.get("type")}`,
+        "",
+        f.get("message")
+      ].join("\n");
+      window.location.href = `mailto:contact@phantastic.media?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
 
     // Navbar background on scroll
     const nav = document.getElementById("navbar");
